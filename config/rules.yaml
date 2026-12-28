@@ -1,0 +1,45 @@
+reglas:
+  macro_alta_importancia:
+    aviso_antes_minutos: 30
+    prioridad: "alta"
+    silenciar: false
+
+  evento_empresa:
+    aviso_antes_dias: 1
+    prioridad: "media"
+    silenciar: true
+
+  evento_negro:
+    aviso_inmediato: true
+    prioridad: "alta"
+    silenciar: false
+
+  anomalia_social:
+    ventana_minutos: 60
+    umbral_volumen: 3.0
+    umbral_sentimiento: -0.3
+    prioridad: "alta"
+    silenciar: false
+
+  posible_reversion:
+    ventana_dias: 7
+    caida_minima_pct: 5.0
+    mejora_sentimiento_minima: 0.15
+    prioridad: "media"
+    silenciar: true
+
+deduplicacion:
+  ventana_horas: 24
+  almacenamiento: "sqlite"
+
+silencio_nocturno:
+  activo: true
+  inicio: "23:00"
+  fin: "07:00"
+  excepcion_prioridad_alta: true
+
+historico:
+  retencion_dias: 30
+
+scheduler:
+  intervalo_minutos: 5

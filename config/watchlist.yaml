@@ -1,0 +1,23 @@
+empresas:
+  - nombre: "Anthropic"
+    ticker: null
+    aliases: ["Claude", "Anthropic AI"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Ferrero"
+    ticker: null
+    aliases: ["Ferrero Rocher", "Ferrero México"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Meta"
+    ticker: "META"
+    aliases: ["Facebook", "Instagram", "WhatsApp"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+
+macro:
+  paises: ["US", "MX", "EU"]
+  importancia_minima: "alta"

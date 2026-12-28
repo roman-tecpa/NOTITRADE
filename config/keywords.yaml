@@ -1,0 +1,34 @@
+globales:
+  negativos:
+    - "boicot"
+    - "boicoteo"
+    - "despido"
+    - "escándalo"
+    - "polémica"
+    - "fraude"
+    - "demanda"
+    - "protesta"
+    - "cancelar"
+    - "degradar"
+    - "restringir"
+    - "limitar"
+  positivos:
+    - "lanzamiento"
+    - "nuevo producto"
+    - "récord"
+    - "expansión"
+    - "alianza"
+    - "inversión"
+    - "mejora"
+    - "reversión"
+
+por_empresa:
+  Anthropic:
+    negativos: ["DeClaude", "hipócrita", "doble estándar", "monopolio"]
+    positivos: ["nuevo modelo", "Claude 5", "open source"]
+  Ferrero:
+    negativos: ["boicot Ferrero", "Farmacias Guadalajara", "exhibidor basura"]
+    positivos: ["nuevo producto", "expansión"]
+  Meta:
+    negativos: ["demanda", "escándalo", "caída"]
+    positivos: ["lanzamiento", "glasses AI", "Muse"]

@@ -1,0 +1,25 @@
+calendario:
+  fuente: "investing.com"
+  url: "https://www.investing.com/economic-calendar/"
+  url_respaldo: "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+  paises: ["US", "MX", "EU"]
+  importancia_minima: 2
+
+noticias:
+  feeds_rss:
+    - "https://feeds.finance.yahoo.com/rss/2.0/headline?s=META&region=US&lang=en-US"
+    - "https://www.elfinanciero.com.mx/arc/outboundfeeds/rss/"
+  medios:
+    - "reuters.com"
+    - "bloomberg.com"
+    - "elfinanciero.com.mx"
+
+social:
+  reddit:
+    subreddits: ["investing", "stocks", "wallstreetbets", "mexico"]
+    limite_posts: 50
+    intervalo_minutos: 15
+  twitter:
+    habilitado: false
+  tiktok:
+    habilitado: false
