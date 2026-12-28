@@ -28,8 +28,9 @@ def _zona(nombre_zona: str) -> ZoneInfo:
 def _nombres_empresa(empresa: dict) -> list[str]:
     nombres = [empresa.get("nombre") or ""]
     nombres.extend(empresa.get("aliases") or [])
-    if empresa.get("ticker"):
-        nombres.append(str(empresa["ticker"]))
+    ticker = str(empresa.get("ticker") or "")
+    if ticker and len(ticker) >= 3 and "." not in ticker:
+        nombres.append(ticker)
     return [nombre for nombre in nombres if nombre]
 
 

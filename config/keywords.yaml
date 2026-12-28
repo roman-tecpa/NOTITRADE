@@ -32,3 +32,24 @@ por_empresa:
   Meta:
     negativos: ["demanda", "escándalo", "caída"]
     positivos: ["lanzamiento", "glasses AI", "Muse"]
+  Apple:
+    negativos: ["demanda", "retiro", "falla"]
+    positivos: ["lanzamiento", "iPhone", "récord"]
+  Microsoft:
+    negativos: ["caída", "filtración", "demanda"]
+    positivos: ["Azure", "alianza", "nube"]
+  Nvidia:
+    negativos: ["restricción", "escasez", "caída"]
+    positivos: ["GPU", "récord", "inteligencia artificial"]
+  Tesla:
+    negativos: ["retiro", "accidente", "demanda"]
+    positivos: ["entregas", "récord", "robotaxi"]
+  "América Móvil":
+    negativos: ["falla", "multa", "caída"]
+    positivos: ["inversión", "expansión", "5G"]
+  FEMSA:
+    negativos: ["boicot", "cierre", "protesta"]
+    positivos: ["Oxxo", "expansión", "apertura"]
+  "Walmart de México":
+    negativos: ["boicot", "cierre", "huelga"]
+    positivos: ["apertura", "expansión", "inversión"]

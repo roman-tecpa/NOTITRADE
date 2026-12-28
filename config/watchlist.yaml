@@ -1,19 +1,307 @@
 empresas:
+  - nombre: "Apple"
+    ticker: "AAPL"
+    aliases: ["Apple Inc", "iPhone"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Microsoft"
+    ticker: "MSFT"
+    aliases: ["Azure", "Microsoft Corporation"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Nvidia"
+    ticker: "NVDA"
+    aliases: ["NVIDIA", "GeForce"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Alphabet"
+    ticker: "GOOGL"
+    aliases: ["Google", "Alphabet Inc", "Android"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Amazon"
+    ticker: "AMZN"
+    aliases: ["Amazon.com", "AWS"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "SpaceX"
+    ticker: null
+    aliases: ["Starlink", "Space X"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
   - nombre: "Anthropic"
     ticker: null
     aliases: ["Claude", "Anthropic AI"]
     monitorear_social: true
     monitorear_noticias: true
     monitorear_reversion: true
-  - nombre: "Ferrero"
-    ticker: null
-    aliases: ["Ferrero Rocher", "Ferrero México"]
+  - nombre: "Saudi Aramco"
+    ticker: "2222.SR"
+    aliases: ["Aramco", "Saudi Arabian Oil"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Broadcom"
+    ticker: "AVGO"
+    aliases: ["Broadcom Inc"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "TSMC"
+    ticker: "TSM"
+    aliases: ["Taiwan Semiconductor", "TSMC"]
     monitorear_social: true
     monitorear_noticias: true
     monitorear_reversion: true
   - nombre: "Meta"
     ticker: "META"
     aliases: ["Facebook", "Instagram", "WhatsApp"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Tesla"
+    ticker: "TSLA"
+    aliases: ["Tesla Inc", "Cybertruck"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Walmart"
+    ticker: "WMT"
+    aliases: ["Walmart Inc"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "State Grid"
+    ticker: null
+    aliases: ["State Grid Corporation", "SGCC"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "UnitedHealth"
+    ticker: "UNH"
+    aliases: ["UnitedHealth Group", "United Healthcare"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "McKesson"
+    ticker: "MCK"
+    aliases: ["McKesson Corporation"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "CVS Health"
+    ticker: "CVS"
+    aliases: ["CVS", "CVS Pharmacy"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "China National Petroleum"
+    ticker: "PTR"
+    aliases: ["CNPC", "PetroChina", "Petro China"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Eli Lilly"
+    ticker: "LLY"
+    aliases: ["Lilly", "Eli Lilly and Company"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "JPMorgan Chase"
+    ticker: "JPM"
+    aliases: ["JPMorgan", "JP Morgan", "Chase Bank"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Visa"
+    ticker: "V"
+    aliases: ["Visa Inc"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Mastercard"
+    ticker: "MA"
+    aliases: ["MasterCard", "Mastercard Inc"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "ExxonMobil"
+    ticker: "XOM"
+    aliases: ["Exxon", "Exxon Mobil"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Chevron"
+    ticker: "CVX"
+    aliases: ["Chevron Corporation"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Shell"
+    ticker: "SHEL"
+    aliases: ["Shell plc", "Royal Dutch Shell"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "ASML"
+    ticker: "ASML"
+    aliases: ["ASML Holding"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "AMD"
+    ticker: "AMD"
+    aliases: ["Advanced Micro Devices"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Toyota"
+    ticker: "TM"
+    aliases: ["Toyota Motor"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Tencent"
+    ticker: "TCEHY"
+    aliases: ["Tencent Holdings", "WeChat"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Alibaba"
+    ticker: "BABA"
+    aliases: ["Alibaba Group", "AliExpress"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo México"
+    ticker: "GMEXICOB.MX"
+    aliases: ["Grupo Mexico", "GMEXICO", "Southern Copper"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "América Móvil"
+    ticker: "AMX"
+    aliases: ["America Movil", "Telcel", "AMX"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Walmart de México"
+    ticker: "WALMEX.MX"
+    aliases: ["Walmex", "Walmart Mexico", "WALMEX"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "FEMSA"
+    ticker: "FEMSAUBD.MX"
+    aliases: ["Oxxo", "Fomento Económico Mexicano"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Banorte"
+    ticker: "GFNORTEO.MX"
+    aliases: ["GFNorte", "Grupo Financiero Banorte"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Cemex"
+    ticker: "CEMEXCPO.MX"
+    aliases: ["CEMEX"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo Bimbo"
+    ticker: "BIMBOA.MX"
+    aliases: ["Bimbo"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Arca Continental"
+    ticker: "AC.MX"
+    aliases: ["Arca Contal"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo Aeroportuario del Pacífico"
+    ticker: "GAPB.MX"
+    aliases: ["Aeropuertos del Pacífico", "aeropuerto Guadalajara"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo Aeroportuario del Sureste"
+    ticker: "ASURB.MX"
+    aliases: ["ASUR", "Aeropuertos del Sureste"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo Aeroportuario del Centro Norte"
+    ticker: "OMAB.MX"
+    aliases: ["OMA", "Aeropuertos del Centro Norte"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Alsea"
+    ticker: "ALSEA.MX"
+    aliases: ["ALSEA", "Starbucks México"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo Carso"
+    ticker: "GCARSOA1.MX"
+    aliases: ["Carso", "GCARSO"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo Financiero Inbursa"
+    ticker: "GFINBURO.MX"
+    aliases: ["Inbursa", "GFInbur"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Coca-Cola FEMSA"
+    ticker: "KOF"
+    aliases: ["KOF", "Coca Cola FEMSA"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Gruma"
+    ticker: "GRUMAB.MX"
+    aliases: ["GRUMA", "Maseca"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Kimberly-Clark de México"
+    ticker: "KIMBERA.MX"
+    aliases: ["Kimberly Clark México", "KCM"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Industrias Peñoles"
+    ticker: "PE&OLES.MX"
+    aliases: ["Peñoles", "Penoles", "Fresnillo"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Banco del Bajío"
+    ticker: "BBAJIOO.MX"
+    aliases: ["BanBajío", "BanBajio", "BBAJIO"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Grupo Comercial Chedraui"
+    ticker: "CHDRAUIB.MX"
+    aliases: ["Chedraui"]
+    monitorear_social: true
+    monitorear_noticias: true
+    monitorear_reversion: true
+  - nombre: "Ferrero"
+    ticker: null
+    aliases: ["Ferrero Rocher", "Ferrero México"]
     monitorear_social: true
     monitorear_noticias: true
     monitorear_reversion: true
