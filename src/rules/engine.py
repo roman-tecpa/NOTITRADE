@@ -308,6 +308,22 @@ def debe_enviar(
     return True
 
 
+def detectar_alertas(
+    evento: Event,
+    ahora: datetime,
+    historial: list[Event],
+    promedio_historico: float = 0.0,
+) -> list[Alerta]:
+    candidatas: list[Optional[Alerta]] = [
+        evaluar_macro(evento, ahora),
+        evaluar_empresa(evento, ahora),
+        evaluar_evento_negro(evento),
+        evaluar_catalizador_positivo(evento),
+        evaluar_anomalia_social(evento, historial, ahora, promedio_historico),
+    ]
+    return [alerta for alerta in candidatas if alerta]
+
+
 def evaluar_todas(
     event: Event,
     ahora: datetime,
@@ -315,16 +331,9 @@ def evaluar_todas(
     historial: list[Event],
     promedio_historico: float = 0.0,
 ) -> list[Alerta]:
-    candidatas: list[Optional[Alerta]] = [
-        evaluar_macro(event, ahora),
-        evaluar_empresa(event, ahora),
-        evaluar_evento_negro(event),
-        evaluar_catalizador_positivo(event),
-        evaluar_anomalia_social(event, historial, ahora, promedio_historico),
-    ]
     ventana_horas = int((CONFIGURACION_REGLAS.get("deduplicacion") or {}).get("ventana_horas") or 24)
-    aceptadas: list[Alerta] = []
-    for alerta in candidatas:
-        if alerta and debe_enviar(event, db, ahora, alerta, ventana_horas):
-            aceptadas.append(alerta)
-    return aceptadas
+    return [
+        alerta
+        for alerta in detectar_alertas(event, ahora, historial, promedio_historico)
+        if debe_enviar(event, db, ahora, alerta, ventana_horas)
+    ]

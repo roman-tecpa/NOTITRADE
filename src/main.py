@@ -3,9 +3,8 @@ import logging
 import os
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
 import schedule
 from dotenv import load_dotenv
@@ -16,30 +15,33 @@ if str(RAIZ) not in sys.path:
 
 from src.collectors import calendar, company_news, social
 from src.config_loader import cargar_configuracion
-from src.models import Event
+from src.models import Alerta, Event
+from src.notifier.resumen import (
+    ZONA_MEXICO,
+    configuracion_resumen,
+    construir_resumen,
+    convertir_hora,
+    horario_pendiente,
+    preparar_alerta,
+    zona_horaria,
+)
 from src.notifier.telegram import enviar_telegram
 from src.rules.engine import (
     configurar_motor,
-    debe_enviar,
+    detectar_alertas,
+    evaluar_catalizador_positivo,
+    evaluar_evento_negro,
     evaluar_reversion,
-    evaluar_todas,
 )
 from src.sentiment.analyzer import configurar_palabras_clave
-from src.storage.dedup import DedupDB
 from src.storage.history import HistoryDB
+from src.storage.resumen import AlmacenResumen
 
 registro = logging.getLogger(__name__)
 
 
-def _zona_horaria(nombre: str) -> ZoneInfo:
-    try:
-        return ZoneInfo(nombre)
-    except Exception:
-        return ZoneInfo("America/Mexico_City")
-
-
 def ahora_local(nombre_zona: str) -> datetime:
-    return datetime.now(_zona_horaria(nombre_zona)).replace(tzinfo=None)
+    return datetime.now(zona_horaria(nombre_zona)).replace(tzinfo=None)
 
 
 def _sin_zona(evento: Event) -> Event:
@@ -62,13 +64,48 @@ def configurar_logs(raiz: Path, nivel: str) -> None:
     )
 
 
-def ciclo(
+def _guardar_alerta(almacen: AlmacenResumen, alerta: Alerta, evento: Event | None, ahora: datetime) -> int:
+    guardada = preparar_alerta(alerta, evento, ahora)
+    if guardada is None:
+        return 0
+    return int(almacen.guardar_alerta(guardada))
+
+
+def enviar_resumen(
     configuracion: dict,
-    base_deduplicacion: DedupDB,
+    almacen: AlmacenResumen,
     historico: HistoryDB,
     modo_simulacion: bool,
+    inmediato: bool = False,
+) -> bool:
+    ajustes = configuracion_resumen(configuracion)
+    nombre_zona = configuracion.get("zona_horaria", ZONA_MEXICO)
+    ahora = ahora_local(nombre_zona)
+    ahora_resumen = convertir_hora(ahora, zona_horaria(nombre_zona), zona_horaria(ajustes.get("zona_horaria")))
+
+    programado = horario_pendiente(ahora_resumen, ajustes, almacen)
+    if programado is None and not inmediato:
+        return False
+
+    mensaje = construir_resumen(configuracion, almacen, historico, ahora, programado)
+    if not enviar_telegram(mensaje, silenciar=bool(ajustes.get("silenciar", False)), modo_simulacion=modo_simulacion):
+        registro.error("No se pudo enviar el resumen; se reintentará en el siguiente ciclo")
+        return False
+
+    if programado is not None:
+        almacen.registrar_envio(programado, ahora_resumen)
+    registro.info("Resumen enviado")
+    return True
+
+
+def ciclo(
+    configuracion: dict,
+    almacen: AlmacenResumen,
+    historico: HistoryDB,
+    modo_simulacion: bool,
+    resumen_inmediato: bool = False,
 ) -> int:
-    ahora = ahora_local(configuracion.get("zona_horaria", "America/Mexico_City"))
+    ahora = ahora_local(configuracion.get("zona_horaria", ZONA_MEXICO))
     eventos: list[Event] = []
 
     try:
@@ -87,29 +124,21 @@ def ciclo(
     eventos = [_sin_zona(evento) for evento in eventos]
     registro.info("Ciclo %s: %s eventos recolectados", ahora.isoformat(timespec="minutes"), len(eventos))
 
-    enviadas = 0
-    empresas_vistas: set[str] = set()
-    alertas_por_empresa: dict[str, int] = {}
-    tope_por_empresa = 4
-
+    guardadas = 0
     for evento in eventos:
         historico.guardar(evento)
-        if evento.empresa:
-            empresas_vistas.add(evento.empresa)
-
         historial_empresa = historico.obtener_por_empresa(evento.empresa, dias=7) if evento.empresa else []
         promedio = historico.promedio_menciones_por_hora(evento.empresa) if evento.empresa else 0.0
-        alertas = evaluar_todas(evento, ahora, base_deduplicacion, historial_empresa, promedio)
-        for alerta in alertas:
-            clave_empresa = alerta.empresa or evento.empresa or "macro"
-            if alerta.tipo == "empresa" and alertas_por_empresa.get(clave_empresa, 0) >= tope_por_empresa:
-                continue
-            if enviar_telegram(alerta.mensaje, silenciar=alerta.silenciar, modo_simulacion=modo_simulacion):
-                if not modo_simulacion:
-                    base_deduplicacion.registrar(alerta.identificador or evento.id)
-                enviadas += 1
-                if alerta.tipo == "empresa":
-                    alertas_por_empresa[clave_empresa] = alertas_por_empresa.get(clave_empresa, 0) + 1
+        for alerta in detectar_alertas(evento, ahora, historial_empresa, promedio):
+            guardadas += _guardar_alerta(almacen, alerta, evento, ahora)
+
+    identificadores_vistos = {evento.id for evento in eventos}
+    for evento in historico.obtener_entre(ahora - timedelta(days=2), ahora):
+        if evento.tipo != "empresa" or evento.id in identificadores_vistos:
+            continue
+        for alerta in (evaluar_evento_negro(evento), evaluar_catalizador_positivo(evento)):
+            if alerta:
+                guardadas += _guardar_alerta(almacen, alerta, evento, ahora)
 
     watchlist = configuracion["watchlist"].get("empresas") or []
     for empresa in watchlist:
@@ -118,29 +147,16 @@ def ciclo(
             continue
         historial = historico.obtener_por_empresa(nombre, dias=7)
         alerta = evaluar_reversion(nombre, historial, ahora)
-        evento_falso = Event(
-            id=alerta.identificador if alerta else f"reversion:{nombre}",
-            tipo="social",
-            empresa=nombre,
-            titulo="posible reversión",
-            descripcion="",
-            hora_evento=ahora,
-            importancia="media",
-            sentimiento=None,
-            fuente="motor",
-            url=None,
-        )
-        if alerta and debe_enviar(evento_falso, base_deduplicacion, ahora, alerta):
-            if enviar_telegram(alerta.mensaje, silenciar=alerta.silenciar, modo_simulacion=modo_simulacion):
-                if not modo_simulacion:
-                    base_deduplicacion.registrar(alerta.identificador)
-                enviadas += 1
+        if alerta:
+            guardadas += _guardar_alerta(almacen, alerta, None, ahora)
 
     retencion = int((configuracion["rules"].get("historico") or {}).get("retencion_dias") or 30)
     historico.limpiar_antiguos(dias=retencion)
-    base_deduplicacion.limpiar_antiguos(ventana_horas=48)
-    registro.info("Ciclo terminado. Alertas procesadas: %s", enviadas)
-    return enviadas
+    almacen.limpiar_antiguos(ahora, dias=retencion)
+    registro.info("Ciclo terminado. Alertas nuevas guardadas para el resumen: %s", guardadas)
+
+    enviar_resumen(configuracion, almacen, historico, modo_simulacion, inmediato=resumen_inmediato)
+    return guardadas
 
 
 def probar_telegram(modo_simulacion: bool) -> int:
@@ -159,7 +175,8 @@ def probar_telegram(modo_simulacion: bool) -> int:
 def construir_argumentos() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Sistema de alertas de mercado")
     parser.add_argument("--once", action="store_true", help="Ejecuta un solo ciclo y termina")
-    parser.add_argument("--dry-run", action="store_true", help="Imprime alertas sin enviarlas a Telegram")
+    parser.add_argument("--dry-run", action="store_true", help="Imprime el resumen sin enviarlo a Telegram")
+    parser.add_argument("--resumen", action="store_true", help="Ejecuta un ciclo, envía el resumen ahora y termina")
     parser.add_argument("--test-telegram", action="store_true", help="Envía un mensaje de prueba a Telegram")
     return parser.parse_args()
 
@@ -181,19 +198,18 @@ def main() -> int:
 
     datos = RAIZ / "data"
     datos.mkdir(parents=True, exist_ok=True)
-    base_deduplicacion = DedupDB(datos / "dedup.db")
+    almacen = AlmacenResumen(datos / "resumen.db", solo_en_memoria=modo_simulacion)
     historico = HistoryDB(datos / "history.db")
 
     registro.info("Sistema iniciado")
     try:
-        ciclo(configuracion, base_deduplicacion, historico, modo_simulacion)
-        if argumentos.once:
+        vista_previa = argumentos.resumen or (argumentos.once and argumentos.dry_run)
+        ciclo(configuracion, almacen, historico, modo_simulacion, resumen_inmediato=vista_previa)
+        if argumentos.once or argumentos.resumen:
             return 0
 
         intervalo = int((configuracion["rules"].get("scheduler") or {}).get("intervalo_minutos") or 5)
-        schedule.every(intervalo).minutes.do(
-            ciclo, configuracion, base_deduplicacion, historico, modo_simulacion
-        )
+        schedule.every(intervalo).minutes.do(ciclo, configuracion, almacen, historico, modo_simulacion)
         while True:
             schedule.run_pending()
             time.sleep(30)
@@ -201,7 +217,7 @@ def main() -> int:
         registro.info("Sistema detenido por el usuario")
         return 0
     finally:
-        base_deduplicacion.cerrar()
+        almacen.cerrar()
         historico.cerrar()
 
 

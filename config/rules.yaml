@@ -38,6 +38,13 @@ silencio_nocturno:
   fin: "07:00"
   excepcion_prioridad_alta: true
 
+resumen:
+  zona_horaria: "America/Mexico_City"
+  horarios: ["07:00", "15:00", "19:00"]
+  tolerancia_minutos: 60
+  horas_agenda: 24
+  silenciar: false
+
 historico:
   retencion_dias: 30
 

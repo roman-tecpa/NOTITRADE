@@ -84,6 +84,13 @@ class HistoryDB:
         )
         return [self._fila_a_evento(fila) for fila in cursor.fetchall()]
 
+    def obtener_entre(self, inicio: datetime, fin: datetime) -> list[Event]:
+        cursor = self.conn.execute(
+            "SELECT * FROM eventos WHERE hora_evento >= ? AND hora_evento <= ? ORDER BY hora_evento DESC",
+            (inicio.isoformat(), fin.isoformat()),
+        )
+        return [self._fila_a_evento(fila) for fila in cursor.fetchall()]
+
     def obtener_sociales(self, empresa: Optional[str] = None, dias: int = 7) -> list[Event]:
         corte = (datetime.now() - timedelta(days=dias)).isoformat()
         if empresa:

@@ -50,8 +50,8 @@ El sistema trata de avisar de tres cosas, en orden de confiabilidad decreciente:
 - Monitorea sentimiento social (Reddit, foros, RSS de noticias) con palabras clave por empresa
 - Detecta **anomalías**: aumento repentino de volumen de discusión + sentimiento negativo
 - Detecta **posibles reversiones**: caída reciente + sentimiento negativo que se desacelera
-- Envía alertas estructuradas por Telegram con contexto y nivel de riesgo
-- Evita alertas duplicadas y respeta horarios de silencio
+- Envía un resumen diario por Telegram a las 07:00, 15:00 y 19:00 (hora de Ciudad de México)
+- Evita señales duplicadas dentro del resumen
 
 ### Lo que el sistema NO hace
 - No predice dirección de precios con certeza
@@ -81,17 +81,18 @@ El sistema trata de avisar de tres cosas, en orden de confiabilidad decreciente:
                           ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                    MOTOR DE REGLAS                           │
-│  Regla 1: Macro alta importancia → aviso 30 min antes       │
-│  Regla 2: Evento de empresa → aviso 1 día antes             │
-│  Regla 3: Evento negro → aviso inmediato                    │
-│  Regla 4: Anomalía social → aviso inmediato                 │
-│  Regla 5: Posible reversión → aviso inmediato               │
-│  Regla 6: Deduplicación + ventana de silencio               │
+│  Regla 1: Macro alta importancia → agenda del resumen       │
+│  Regla 2: Evento de empresa futuro → agenda del resumen     │
+│  Regla 3: Evento negro → se guarda para el resumen          │
+│  Regla 4: Anomalía social → se guarda para el resumen       │
+│  Regla 5: Posible reversión → se guarda para el resumen     │
+│  Regla 6: Deduplicación por identificador                   │
 └─────────────────────────┬───────────────────────────────────┘
                           ▼
 ┌─────────────────────────────────────────────────────────────┐
 │                   CAPA DE NOTIFICACIÓN                       │
 │              Telegram Bot API (sendMessage)                  │
+│         Resumen 07:00, 15:00 y 19:00 (hora México)          │
 │         Formato HTML · Prioridad · disable_notification     │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -138,9 +139,11 @@ TRADING/
 │   ├── rules/
 │   │   └── engine.py
 │   ├── notifier/
+│   │   ├── resumen.py
 │   │   └── telegram.py
 │   └── storage/
 │       ├── dedup.py
+│       ├── resumen.py
 │       └── history.py
 ├── scripts/
 │   ├── setup_termux.sh
@@ -152,6 +155,7 @@ TRADING/
     ├── test_rules.py
     ├── test_sentiment.py
     ├── test_reversal.py
+    ├── test_resumen.py
     └── test_telegram.py
 ```
 
@@ -187,7 +191,7 @@ Los archivos por defecto están en `config/`:
 
 - `watchlist.yaml`: empresas, aliases y seguimiento de reversión
 - `keywords.yaml`: palabras clave globales y por empresa
-- `rules.yaml`: umbrales, silencio nocturno y retención
+- `rules.yaml`: umbrales, horarios del resumen y retención
 - `sources.yaml`: calendario, RSS y Reddit
 
 Twitter/X y TikTok quedan deshabilitados: requieren API de pago o scraping frágil, poco adecuados para Termux.
@@ -201,7 +205,7 @@ Twitter/X y TikTok quedan deshabilitados: requieren API de pago o scraping frág
 3. **Evento negro:** aviso inmediato si el texto contiene palabras clave negativas.
 4. **Anomalía social:** volumen ≥ 3× el promedio histórico y sentimiento promedio < -0.3.
 5. **Posible reversión:** sentimiento de 7 días < -0.2, mejora ≥ 0.15 en 24 h y sin eventos negros nuevos.
-6. **Deduplicación y silencio:** no repetir el mismo identificador en 24 h; en silencio nocturno solo pasan alertas de prioridad alta.
+6. **Deduplicación:** cada señal se guarda una sola vez por identificador. Las señales detectadas de noche también entran al siguiente resumen.
 
 ---
 
@@ -222,23 +226,28 @@ En Termux se usa **VADER** más ajuste por palabras clave en español. `pysentim
 
 Usa `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. Los mensajes van en HTML. Con `DRY_RUN=true` o `--dry-run` se imprimen en consola y no se envían.
 
+`notifier/resumen.py` arma un único mensaje con las señales acumuladas desde el último resumen del día anterior (19:00 de ayer). Incluye la agenda de las próximas 24 horas, eventos negativos, catalizadores positivos, anomalías sociales, posibles reversiones y las empresas más comentadas. Los horarios se configuran en la sección `resumen` de `config/rules.yaml`, con zona `America/Mexico_City`.
+
 ---
 
 ## 12. Deduplicación e histórico (`storage/`)
 
-- `dedup.db`: identificadores ya enviados.
+- `resumen.db`: señales guardadas y resúmenes ya enviados.
 - `history.db`: eventos de los últimos 30 días para anomalías y reversiones.
 
 ---
 
 ## 13. Scheduler (`main.py`)
 
-Cada ciclo recolecta las tres fuentes, guarda el histórico, evalúa reglas y envía alertas. El intervalo por defecto es 5 minutos.
+Cada ciclo recolecta las tres fuentes, guarda el histórico y registra las señales detectadas sin enviarlas. El intervalo por defecto es 5 minutos.
+
+Cuando llega uno de los horarios del resumen, el siguiente ciclo lo envía. Si el sistema estuvo apagado o falló el envío, se intenta de nuevo durante los 60 minutos posteriores al horario.
 
 ```bash
 python src/main.py
 python src/main.py --once
 python src/main.py --dry-run --once
+python src/main.py --resumen
 python src/main.py --test-telegram
 ```
 
@@ -340,6 +349,7 @@ python -m pytest
 - `test_sentiment.py`: textos negativos devuelven score < -0.3
 - `test_reversal.py`: la reversión exige caída, mejora y ausencia de eventos negros
 - `test_telegram.py`: `requests.post` se mockea y se verifica el payload
+- `test_resumen.py`: horarios en hora de México, un solo envío por horario y tamaño del mensaje
 
 ```bash
 python -m pytest
@@ -349,12 +359,12 @@ python -m pytest
 
 ## 18. Criterios de aceptación
 
-- [ ] Envía alerta de Telegram 30 min antes de un evento macro de alta importancia
-- [ ] Envía alerta 1 día antes de un lanzamiento de producto de una empresa en watchlist
-- [ ] Detecta un aumento de volumen social + sentimiento negativo y envía alerta
-- [ ] Detecta posible reversión (caída + mejora de sentimiento) y envía alerta
-- [ ] No repite la misma alerta dentro de 24 horas
-- [ ] Respeta el silencio nocturno (excepto prioridad alta)
+- [ ] Envía un único resumen por Telegram alrededor de las 07:00, 15:00 y 19:00 (hora de México)
+- [ ] Incluye los próximos eventos macro de alta importancia y eventos futuros de empresas
+- [ ] Detecta un aumento de volumen social + sentimiento negativo y lo incluye en el resumen
+- [ ] Detecta posible reversión (caída + mejora de sentimiento) y la incluye en el resumen
+- [ ] No repite la misma señal ni el mismo resumen
+- [ ] No envía mensajes fuera de los horarios programados
 - [ ] Los mensajes de Telegram son legibles con formato HTML
 - [ ] El sistema corre cada 5 minutos sin intervención manual en Termux
 - [ ] `termux-wake-lock` evita que Android mate el proceso
@@ -368,8 +378,8 @@ python -m pytest
 
 1. Completa `.env` con el token del bot y el chat id.
 2. Ajusta `config/watchlist.yaml` y `config/keywords.yaml`.
-3. Ejecuta `python src/main.py --dry-run --once` para ver alertas sin enviarlas.
-4. Cuando el formato sea correcto, ejecuta `python src/main.py --once` o deja el scheduler activo.
+3. Ejecuta `python src/main.py --dry-run --once` para ver el resumen sin enviarlo.
+4. Cuando el formato sea correcto, deja el scheduler activo. Usa `python src/main.py --resumen` si quieres recibir uno en el momento.
 
 Reddit puede leerse sin credenciales mediante el JSON público o el RSS. Algunas redes bloquean esas rutas con 403/429. Si configuras `REDDIT_CLIENT_ID` y `REDDIT_CLIENT_SECRET`, el collector usa PRAW, que es la vía más estable.
 
@@ -387,7 +397,7 @@ Reddit puede leerse sin credenciales mediante el JSON público o el RSS. Algunas
 8. **Termux**: Android puede matar el proceso aunque haya `wake-lock`; el servicio runit es más robusto pero requiere `termux-services`.
 9. **Batería**: el ciclo cada 5 minutos consume batería; considerar ciclo cada 10–15 minutos si el celular está en uso.
 10. **La señal de "posible reversión" es especulativa**: requiere caída + mejora de sentimiento + ausencia de eventos negros, pero no garantiza que la reversión ocurra.
-11. **RAM, procesos y red en Termux**: un celular viejo puede quedarse sin memoria, perder Wi-Fi o que Android cierre Python en segundo plano. Revisa `logs/system.log` si dejan de llegar alertas.
+11. **RAM, procesos y red en Termux**: un celular viejo puede quedarse sin memoria, perder Wi-Fi o que Android cierre Python en segundo plano. Revisa `logs/system.log` si dejan de llegar los resúmenes.
 
 ---
 
